@@ -1,5 +1,6 @@
 #include<iostream>
 #include<string>
+#include <fstream>
 using namespace std;
 
 const int MAX_MEALS = 100;
@@ -38,7 +39,8 @@ class DietTracker
   double dailyCalories(string date);
   void checkCalorieTarget(string date);
   double weeklyCalories(string startDate, string endDate);
-
+  void weeklySummary(string startDate, string endDate);
+  void saveMeals();
 };
 
 void DietTracker::addMeal()
@@ -179,6 +181,47 @@ double DietTracker::weeklyCalories(string startDate, string endDate)
     return total;
 }
 
+
+void DietTracker::weeklySummary(string startDate, string endDate)
+{
+    double total = weeklyCalories(startDate, endDate);
+
+    double average = total / 7;
+
+    cout << "\n===== WEEKLY CALORIE SUMMARY =====" << endl;
+
+    cout << "Start Date: " << startDate << endl;
+    cout << "End Date: " << endDate << endl;
+
+    cout << "Total Calories: " << total << endl;
+    cout << "Average Daily Calories: " << average << endl;
+}
+
+
+
+void DietTracker::saveMeals()
+{
+    ofstream file("meals.txt");
+
+    for (int i = 0; i < mealCount; i++)
+    {
+        file << meal[i].date << endl;
+        file << meal[i].mealName << endl;
+        file << meal[i].itemCount << endl;
+
+        for (int j = 0; j < meal[i].itemCount; j++)
+        {
+            file << meal[i].items[j].name << endl;
+            file << meal[i].items[j].calories << endl;
+            file << meal[i].items[j].protein << endl;
+            file << meal[i].items[j].carbContent << endl;
+        }
+    }
+
+    file.close();
+
+    cout << "Meals saved to file successfully!" << endl;
+}
 int main()
 {
     DietTracker tracker;
@@ -188,7 +231,7 @@ int main()
     tracker.addMeal();
 
     tracker.displayMeals();
-
+     tracker.saveMeals();
     cout << "\nWeekly Calories: "
          << tracker.weeklyCalories("2026-11-23", "2026-11-29")
          << endl;
