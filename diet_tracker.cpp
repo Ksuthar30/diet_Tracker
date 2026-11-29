@@ -41,6 +41,7 @@ class DietTracker
   double weeklyCalories(string startDate, string endDate);
   void weeklySummary(string startDate, string endDate);
   void saveMeals();
+  void loadMeals();
 };
 
 void DietTracker::addMeal()
@@ -222,21 +223,113 @@ void DietTracker::saveMeals()
 
     cout << "Meals saved to file successfully!" << endl;
 }
+
+
+void DietTracker::loadMeals()
+{
+    ifstream file("meals.txt");
+
+    if (!file)
+    {
+        cout << "No saved file found." << endl;
+        return;
+    }
+
+    while (mealCount < MAX_MEALS &&
+           getline(file, meal[mealCount].date))
+    {
+        getline(file, meal[mealCount].mealName);
+        file >> meal[mealCount].itemCount;
+        file.ignore();
+
+        for (int j = 0; j < meal[mealCount].itemCount; j++)
+        {
+            getline(file, meal[mealCount].items[j].name);
+
+            file >> meal[mealCount].items[j].calories;
+            file >> meal[mealCount].items[j].protein;
+            file >> meal[mealCount].items[j].carbContent;
+
+            file.ignore();
+        }
+
+        mealCount++;
+    }
+
+    file.close();
+
+    cout << "Meals loaded successfully!" << endl;
+}
+
+
 int main()
 {
     DietTracker tracker;
 
-    tracker.addMeal();
-    tracker.addMeal();
-    tracker.addMeal();
+    tracker.loadMeals();
 
-    tracker.displayMeals();
-     tracker.saveMeals();
-    cout << "\nWeekly Calories: "
-         << tracker.weeklyCalories("2026-11-23", "2026-11-29")
-         << endl;
+    int choice;
+
+    do
+    {
+        cout << "\n===== DIET TRACKER =====" << endl;
+        cout << "1. Add Meal" << endl;
+        cout << "2. Display Meals" << endl;
+        cout << "3. Check Daily Calories" << endl;
+        cout << "4. Calculate Weekly Calories" << endl;
+        cout << "5. Exit" << endl;
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cin.ignore();
+
+        switch (choice)
+        {
+            case 1:
+                tracker.addMeal();
+                tracker.saveMeals();
+                break;
+
+            case 2:
+                tracker.displayMeals();
+                break;
+
+            case 3:
+            {
+                string date;
+                cout << "Enter date (YYYY-MM-DD): ";
+                getline(cin, date);
+
+                tracker.checkCalorieTarget(date);
+                break;
+            }
+
+            case 4:
+            {
+                string startDate, endDate;
+
+                cout << "Enter start date (YYYY-MM-DD): ";
+                getline(cin, startDate);
+
+                cout << "Enter end date (YYYY-MM-DD): ";
+                getline(cin, endDate);
+
+                cout << "Total calories: "
+                     << tracker.weeklyCalories(startDate, endDate)
+                     << endl;
+
+                break;
+            }
+
+            case 5:
+                cout << "Exiting Diet Tracker..." << endl;
+                break;
+
+            default:
+                cout << "Invalid choice!" << endl;
+        }
+
+    } while (choice != 5);
 
     return 0;
 }
-
-
